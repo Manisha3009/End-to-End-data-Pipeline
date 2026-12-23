@@ -1,0 +1,80 @@
+# Render Blueprint: PostgreSQL + API + dashboard.
+# In Render choose New > Blueprint and select this repository. See docs/DEPLOYMENT.md.
+#
+# Everything here is on the free plan. Its limits, from Render's documentation:
+#   - web services sleep after 15 minutes without traffic and need about a minute to wake
+#   - the free database is deleted 30 days after creation (plus a 14-day grace period)
+#   - background workers and cron jobs have no free plan, so GitHub Actions triggers the
+#     daily run instead (.github/workflows/scheduled-run.yml)
+
+databases:
+  - name: ecommerce-db
+    databaseName: ecommerce
+    user: pipeline
+    plan: free
+    region: singapore # closest to India; must match the services below
+    ipAllowList: [] # only services in this Render account can connect
+
+services:
+  - type: web
+    name: ecommerce-pipeline-api
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    # Loads the sample data when the database is empty, then starts the API either way.
+    startCommand: python scripts/setup_demo.py --if-empty; uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass # deploy only after the GitHub tests succeed
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ecommerce-db
+          property: connectionString
+      - key: API_KEY
+        generateValue: true
+      - key: CORS_ORIGINS # your Vercel address, e.g. https://my-project.vercel.app
+        sync: false
+      - key: REST_API_URL # https://<this service>.onrender.com/partner-demo/orders
+        sync: false
+
+  - type: web
+    name: ecommerce-pipeline-dashboard
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run app/main.py --server.address 0.0.0.0 --server.port $PORT --server.headless true
+    healthCheckPath: /_stcore/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ecommerce-db
+          property: connectionString
+      - key: DASHBOARD_ADMIN_PASSWORD # without it the public dashboard is read-only
+        sync: false
+      - key: REST_API_URL # same value as on the API service
+        sync: false
+
+  # On a paid plan, Render can run the pipeline itself. Uncomment this and
+  # disable the GitHub Actions schedule:
+  #
+  # - type: cron
+  #   name: ecommerce-pipeline-nightly
+  #   runtime: python
+  #   region: singapore
+  #   schedule: "17 20 * * *" # 01:47 in India
+  #   buildCommand: pip install -r requirements.txt
+  #   startCommand: python scripts/run_pipeline.py
+  #   envVars:
+  #     - key: APP_ENV
+  #       value: production
+  #     - key: DATABASE_URL
+  #       fromDatabase:
+  #         name: ecommerce-db
+  #         property: connectionString

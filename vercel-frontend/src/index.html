@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src __API_ORIGIN__; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'" />
+    <title>Data Pipeline Status</title>
+    <meta name="description" content="Live figures from an end-to-end data pipeline: ingestion, validation, PostgreSQL and analytics." />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <a class="brand" href="/"><img src="icon.svg" alt="" width="26" height="26" />Data Pipeline</a>
+      <nav id="links" aria-label="Project links"></nav>
+    </header>
+
+    <main>
+      <section class="intro">
+        <h1>E-commerce data, from raw files to answers</h1>
+        <p>
+          A Python pipeline collects orders from files, a partner API and a store database, checks every record, and loads the clean
+          ones into PostgreSQL. The figures below come live from its API.
+        </p>
+      </section>
+
+      <div id="message" class="message" role="status" aria-live="polite">Loading the latest figures…</div>
+
+      <div id="content" hidden>
+        <section class="run" aria-label="Latest pipeline run">
+          <span id="run-status" class="pill"></span>
+          <p id="run-text"></p>
+        </section>
+
+        <section class="tiles" id="tiles" aria-label="Key figures"></section>
+
+        <div class="grid">
+          <section class="card wide">
+            <h2>Monthly revenue</h2>
+            <p class="note" id="chart-note"></p>
+            <div id="chart" class="chart"></div>
+            <details>
+              <summary>Show as table</summary>
+              <div class="scroll"><table id="chart-table"></table></div>
+            </details>
+          </section>
+          <section class="card">
+            <h2>Key findings</h2>
+            <ul id="findings"></ul>
+          </section>
+        </div>
+
+        <section class="card">
+          <h2>Revenue by region</h2>
+          <div id="regions" class="bars"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer>Synthetic sample data. The interactive dashboard and API run on Render; this page is static and runs on Vercel.</footer>
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

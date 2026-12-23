@@ -1,0 +1,17 @@
+.git
+.github
+.venv
+venv
+.env
+.env.*
+!.env.example
+**/__pycache__
+.pytest_cache
+.ruff_cache
+logs
+*.db
+data/raw/*
+data/processed/*
+docs
+tests
+vercel-frontend

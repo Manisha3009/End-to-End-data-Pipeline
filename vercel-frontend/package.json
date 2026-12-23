@@ -1,0 +1,12 @@
+{
+  "name": "ecommerce-pipeline-status",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Public status page for the End-to-End Data Pipeline. Static files, no dependencies.",
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "node build.mjs && npx --yes serve@14 dist -l 3000"
+  },
+  "engines": { "node": ">=20" }
+}

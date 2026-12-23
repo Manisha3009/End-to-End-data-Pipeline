@@ -1,0 +1,28 @@
+# Runtime dependencies. Versions are pinned so every machine installs the same thing.
+# Tested on Python 3.12, 3.13 and 3.14.
+
+# Data processing
+pandas==2.3.3
+numpy==2.3.5
+openpyxl==3.1.5            # Excel reader used by pandas
+defusedxml==0.7.1          # makes openpyxl reject malicious XML inside .xlsx files
+
+# Data quality
+pandera[pandas]==0.37.1
+
+# Database
+SQLAlchemy==2.0.59
+psycopg[binary]==3.3.10    # PostgreSQL driver
+
+# API
+fastapi==0.168.4
+uvicorn==0.58.0
+python-multipart==0.0.37   # file uploads in FastAPI
+httpx==0.29.0              # REST extraction and API tests
+
+# Dashboard
+streamlit==1.69.0
+plotly==6.9.0
+
+# Configuration
+pydantic-settings==2.16.4

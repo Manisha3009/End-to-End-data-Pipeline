@@ -1,0 +1,34 @@
+[project]
+name = "end-to-end-data-pipeline"
+version = "1.0.0"
+description = "End-to-End Data Pipeline & Intelligent Analytics Platform"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = [
+    # Starlette is moving its test client to a new package. The pinned versions work together.
+    "ignore:Using `httpx` with `starlette.testclient`",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S608"]
+# B008: calling Depends()/Query() in argument defaults is how FastAPI is designed to be used.
+# E501: `ruff format` already wraps code; the few longer lines left are tables of data and long strings.
+ignore = ["B008", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# These files must add the project root to sys.path before importing project packages.
+"app/main.py" = ["E402"]
+"scripts/*.py" = ["E402"]
+# metrics.py joins constant SQL fragments; every user value is a bound parameter (see _CONDITIONS there).
+"analytics/metrics.py" = ["S608"]
+
+[tool.coverage.run]
+source = ["analytics", "api", "config", "database", "monitoring", "pipeline", "validation"]
