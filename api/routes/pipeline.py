@@ -23,12 +23,18 @@ router = APIRouter(prefix="/api/v1", tags=["Pipeline"])
     responses={401: {"description": "Bad API key"}, 409: {"description": "A run is already in progress"}},
 )
 def trigger_run(request: Request, background: BackgroundTasks) -> RunAccepted:
-    """Answers at once with a run_id. The work continues in the background; poll `status_url` for the outcome."""
+    """Answers with a run_id. Poll `status_url` for the outcome.
+
+    The work continues in the background, except on Vercel, where it finishes before the answer is sent.
+    """
     try:
         monitor = PipelineMonitor.start("api")
     except PipelineBusyError as error:
         raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
-    background.add_task(execute, monitor)
+    if get_settings().on_vercel:
+        execute(monitor)  # a serverless function is only sure to keep running while a request is open
+    else:
+        background.add_task(execute, monitor)
     return RunAccepted(run_id=monitor.run_id, status_url=str(request.url_for("read_run", run_id=monitor.run_id).path))
 
 

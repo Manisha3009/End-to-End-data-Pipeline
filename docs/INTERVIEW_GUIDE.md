@@ -22,7 +22,7 @@ All from the sample data, on a 2-core machine with local PostgreSQL:
 | First run | 25,291 records read, 160 duplicates, 250 rejected, 24,881 loaded, about 9 seconds |
 | December batch | 718 new, 51 updated, 10 unchanged, about 1 second |
 | Forecast | 10% average error on three hidden months, against 24% for repeating the last month |
-| Tests | 187 tests, 97% line coverage of the backend |
+| Tests | 190 tests, 97% line coverage of the backend |
 
 ## Live demo (5 minutes)
 

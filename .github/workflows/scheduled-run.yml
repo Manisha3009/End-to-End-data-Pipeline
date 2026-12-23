@@ -1,8 +1,8 @@
 # Free replacement for a cron job: calls the deployed API once a day.
 #
 # Setup: repository Settings > Secrets and variables > Actions > New repository secret
-#   API_URL   https://<your-api>.onrender.com
-#   API_KEY   the value of API_KEY on the Render API service
+#   API_URL   the address of your deployed API, without a slash at the end
+#   API_KEY   the value of API_KEY on the API host (Vercel or Render)
 # Until both exist, the job skips itself.
 name: Daily pipeline run
 
@@ -32,7 +32,7 @@ jobs:
           fi
           # A sleeping free service needs about a minute to answer.
           curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 10 --max-time 60 "$API_URL/health/ready"
-          curl --fail-with-body --silent --show-error --max-time 60 -X POST -H "X-API-Key: $API_KEY" "$API_URL/api/v1/pipeline/runs" | tee run.json
+          curl --fail-with-body --silent --show-error --max-time 310 -X POST -H "X-API-Key: $API_KEY" "$API_URL/api/v1/pipeline/runs" | tee run.json
           url="$API_URL$(python3 -c 'import json; print(json.load(open("run.json"))["status_url"])')"
           for _ in $(seq 30); do
             sleep 10

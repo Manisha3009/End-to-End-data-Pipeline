@@ -1,5 +1,7 @@
 # Deployment guide
 
+This page uses Render for the running services. To use Vercel instead, follow [DEPLOY_VERCEL.md](DEPLOY_VERCEL.md).
+
 | Part | Host | File |
 |---|---|---|
 | PostgreSQL, FastAPI, Streamlit | Render | `render.yaml` |
@@ -16,7 +18,7 @@ Checked in the hosts' documentation in December 2026. Look again before you rely
 - **Free web services sleep** after 15 minutes without visitors and need about a minute to wake up. Open the links yourself shortly before an interview.
 - **Files on a free web service are temporary.** Uploaded raw files are lost at a restart. Everything already loaded is safe in PostgreSQL. A file that was landed but not yet processed must be uploaded again, and the pipeline says so.
 - **Background workers and cron jobs have no free plan on Render.** This project does not need a worker, because a run takes seconds. GitHub Actions starts the daily run.
-- **Vercel cannot host the Streamlit app.** Streamlit needs one server process that keeps a connection to every visitor. Vercel runs functions, which end after at most 300 seconds on the Hobby plan. ([Vercel: function limits](https://vercel.com/docs/functions/limitations)) Vercel therefore serves a static page that reads the API.
+- **Vercel is a poor fit for the Streamlit app.** Streamlit keeps a live connection to every visitor, and Vercel closes connections when a function reaches its time limit. In this guide Vercel serves a static page that reads the API.
 
 ## 1. GitHub
 

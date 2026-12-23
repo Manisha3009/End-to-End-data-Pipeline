@@ -141,7 +141,7 @@ $env:TEST_DATABASE_URL = "postgresql://pipeline:choose-a-password@localhost:5432
 TEST_DATABASE_URL="postgresql://pipeline:choose-a-password@localhost:5432/ecommerce_test" pytest            # macOS / Linux
 ```
 
-There are 187 tests with 97% line coverage of the backend packages. They cover extraction, transformation, duplicates, missing values, validation, loading, the API, whole pipeline runs, security and every dashboard page.
+There are 190 tests with 97% line coverage of the backend packages. They cover extraction, transformation, duplicates, missing values, validation, loading, the API, whole pipeline runs, security and every dashboard page.
 
 ## Screenshots
 
@@ -169,6 +169,8 @@ git push -u origin main
 For later changes: `git add .`, `git commit -m "What changed"`, `git push`. Every push runs the tests through GitHub Actions.
 
 ## Deployment
+
+To deploy with Vercel instead of Render, follow [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md).
 
 | Part | Host | Why there |
 |---|---|---|

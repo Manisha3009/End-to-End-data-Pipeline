@@ -6,6 +6,7 @@ the code, and secrets are held as `SecretStr` so printing the settings object
 shows `**********` instead of the real value.
 """
 
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -81,6 +82,19 @@ class Settings(BaseSettings):
     @classmethod
     def _normalise_url(cls, value: SecretStr | None) -> SecretStr | None:
         return SecretStr(normalise_database_url(value.get_secret_value())) if value else value
+
+    @model_validator(mode="after")
+    def _vercel_writes_to_tmp(self) -> "Settings":
+        """A Vercel function may only write under /tmp. Explicit settings still win."""
+        if self.on_vercel:
+            for field, folder in (("raw_dir", "raw"), ("processed_dir", "processed"), ("log_dir", "logs")):
+                if field not in self.model_fields_set:
+                    setattr(self, field, Path("/tmp/pipeline") / folder)
+        return self
+
+    @property
+    def on_vercel(self) -> bool:
+        return bool(os.environ.get("VERCEL"))
 
     @model_validator(mode="after")
     def _production_needs_postgres(self) -> "Settings":
